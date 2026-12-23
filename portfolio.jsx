@@ -54,12 +54,16 @@ const starStyles = {
     animationIterationCount: 'infinite',
   },
 };
+// Address of the Grok Bot Dashboard detail page (hash route, so no router library is needed)
+const GROK_ROUTE = '#/projects/grok-bot-dashboard';
+
 // Main Portfolio Component
 const Portfolio = () => {
   const [activeTab, setActiveTab] = useState(null);
   const [isImageHovered, setIsImageHovered] = useState(false);
   const [hoveredProject, setHoveredProject] = useState(null);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [route, setRoute] = useState(window.location.hash);
 
   // Window resize listener
   useEffect(() => {
@@ -67,6 +71,33 @@ const Portfolio = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Keep the detail page in sync with the address bar (back/forward buttons, shared links)
+  useEffect(() => {
+    const handleHashChange = () => setRoute(window.location.hash);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const isGrokDetail = route === GROK_ROUTE;
+
+  const openGrokDetail = () => {
+    window.location.hash = GROK_ROUTE;
+    window.scrollTo(0, 0);
+  };
+
+  // Switch tabs, leaving the detail page if it is open
+  const selectTab = (tab) => {
+    if (window.location.hash) {
+      window.history.pushState('', '', window.location.pathname + window.location.search);
+    }
+    setRoute('');
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  };
+
+  // Which tab the header and nav should show as active
+  const currentTab = isGrokDetail ? 'projects' : activeTab;
 
   //CSS keyframes for animations
   useEffect(() => {
@@ -104,56 +135,22 @@ const Portfolio = () => {
       period: 'June 2026 - August 2026',
       location: 'Reserve, LA',
       description: [
-
-        <li>
-          Architected and deployed an automated SSL/TLS certificate management 
-          system using Caddy Server across a fleet of company dredges, replacing 
-          manual certificate workflows with no downtime automatic renewal via 
-          the ACME protocol.
-        </li>,
-        <li>
-          Built a SaltStack pipeline to remotely provision, 
-          configure, and manage Caddy across multiple dredge systems 
-          (Salt Minions), using Pillar data to 
-          deliver unique per dredge Caddyfile configurations from a central Salt Master.
-        </li>,
-        <li>
-          Designed and maintained Salt state files, top.sls mappings, and per device 
-          Pillar definitions to enable software with only one command
-        </li>,
-        <li>
-          Collaborated daily with automation engineers to design and implement 
-          industrial network infrastructure, gaining hands on experience with 
-          Red Lion devices,Guacamole servers, HMI's and linux based systems.
-        </li>,
-        <li>
-          Constructed a react based dashboard using fast API as well as python focused basckend
-          to monitor saltMinions, their status as well as the health of our SaltMaster
-        </li>
+        'Deployed automated SSL/TLS certificate management with Caddy Server across a fleet of company dredges, replacing manual certificate workflows with no downtime and automatic renewal via the ACME protocol.',
+        'Built a SaltStack pipeline to remotely provision, configure and manage Caddy across multiple dredge systems (Salt Minions) from a central Salt Master.',
+        'Built a React and FastAPI dashboard with a Python backend to monitor Salt Minion status and Salt Master health in real time.',
+        'Designed and maintained Salt state files, top.sls mappings and per-device Pillar definitions to deploy software fleet-wide with a single command.',
+        'Collaborated daily with automation engineers to design and implement industrial network infrastructure, gaining hands-on experience with Red Lion devices, Guacamole servers, HMIs and Linux-based systems.',
       ]
     },
-     { 
+    {
       role: 'Disney Leadership Program',
-      company: 'Walt Disney',
+      company: 'Walt Disney World',
       img: '/DISNEY-WHITE.png',
-      period: 'March 8th 2026 - March 14th 2026',
+      period: 'March 2026',
       location: 'Orlando, FL',
       description: [
-        <li>
-          Operated in a high crowd volume, guest role at Walt Disney World, 
-          developing strong communication and situational problem solving skills 
-          while managing guest experience across a fast paced theme park environment.
-        </li>,
-        <li>
-          Gained behind the scenes exposure to large scale park operations, 
-          including ride workflows, crew coordination, and the operational 
-          standards that drive one of the world's most visited entertainment venues.
-        </li>,
-        <li>
-          Completed a competitive leadership development workshop at the University 
-          of Florida alongside college students from across the country, studying 
-          leadership styles, team dynamics, and decision making under pressure.
-        </li>
+        'Operated in a high volume, guest-facing role, developing strong communication and situational problem solving skills in a fast-paced theme park environment.',
+        'Completed a competitive leadership workshop at the University of Florida studying leadership styles, team dynamics and decision making under pressure with students from across the country.',
       ]
     },
     {
@@ -163,30 +160,9 @@ const Portfolio = () => {
       period: 'June 2024 - August 2024',
       location: 'Reserve, LA',
       description: [
-        <li>
-          Developed internal tools using Python to automate SSL certificate monitoring and reporting for over 100 network devices.,
-        </li>,
-        <li>
-          Built an SSL certificate monitoring system integrating Cradlepoint Netcloud and Smartsheet APIs.,
-        </li>,
-        <li>
-          Developed a multi-threaded Python application automatically monitoring 100+ network devices with Firebase data storage.,
-        </li>,
-        <li>
-          Implemented cross-platform device comparison between Smartsheet and Netcloud and automated Excel reporting to make information easier to display and read.,
-        </li>,
-        <li>
-          Utilized Python virtual environments and a wide range of libraries (requests, openpyxl, firebase-admin, threading, etc.) to ensure scalable code development.,
-        </li>,
-        <li>
-          Collaborated with other senior engineers on technical implementation and everyday problem solving.,
-        </li>,
-        <li>
-          Renewed SSL certificates through Ubuntu using a VPN, as well as renewed SSL certificates using WINSCP.,
-        </li>,
-        <li>
-          Monitored SSL certificates daily to cross reference data already pulled in to get the most accurate information possible.
-        </li>
+        'Developed a multithreaded Python application to automatically monitor 100+ network devices, integrating the Cradlepoint NetCloud and Smartsheet APIs with Firebase data storage.',
+        'Built an SSL certificate monitoring and reporting system, cross-referencing device inventories between Smartsheet and NetCloud and generating automated Excel reports.',
+        'Renewed SSL certificates through Ubuntu using a VPN and WinSCP, monitoring certificates daily to cross-reference data for accuracy.',
       ]
     }
   ];
@@ -194,86 +170,142 @@ const Portfolio = () => {
   //Education tab in chronological order.
   const education = [
     {
-      degree: 'Bachelor of Science in Computer Science',
+      degree: 'Bachelor of Science in Software Engineering (Computer Science)',
       institution: 'Louisiana State University',
       period: 'Expected Graduation: May 2027',
-      honors: ['Dean\'s List', 'TOPS Scholarship', 'AVG GPA: 3.61']
+      honors: ['Dean\'s List (5 of 6 semesters)', 'GPA: 3.75', 'TOPS Scholarship']
     },
     {
       degree: 'High School Diploma',
       institution: 'Dutchtown High School',
       period: 'Graduated: May 2023',
-      honors: ['Honor Roll', 'GPA: 4.0']
+      honors: ['Honor Roll', 'GPA: 4.0'],
+      activities: ['Football', 'Track', 'Nominated Football Team Captain']
     }
   ];
 
   //My projects ive worked on since getting into college with pictures as well.
+  // image: null shows a "Screenshot coming soon" placeholder until a picture is added to /public.
   const projects = [
     {
-      name: 'REPRANK',
-      image: '/reprank.png', //PICTURE PATH
-      description: <li>
-        <ul>Developed a full stack fitness tracking program using Flask with Firebase Firestore featuring user customization,levels, rankings, social features as well as chart visualizations. Utilizing JavaScript, and HTML for frontend coding, and Python for backend design.</ul>
-      </li>,
-      tech: ['Flask', 'Firebase', 'Python', 'JavaScript'],
+      name: 'Reelette',
+      image: '/reelette.png',
+      url: 'https://reelette-movie.com',
+      description: [
+        'A full stack movie discovery app built to solve the "what do we watch tonight?" problem. It only recommends what users can actually watch on their streaming services.',
+        'Smart Spin: an AI-powered twist on the roulette wheel that tailors picks to each user\'s taste.',
+        'The Director: an AI chat agent that gives personalized suggestions, alongside a personal Library, a Discover tab and Movie Groups for watching with friends.',
+        'Started as my LSU capstone (top 2 in class, nominated for LSU Tiger Tank) and still actively developed. Feel free to check it out and make an account.',
+      ],
+      tech: ['React', 'TypeScript', 'Python', 'Flask', 'Firebase', 'TMDb API', 'Claude AI']
     },
-
     {
-  name: 'Reelette',
-  image: '/reelette.png',
-  url: 'https://reelette-movie.com',
-  description: (
-    <>
-      <li>
-        A full stack movie discovery app built to solve the "what do we watch tonight?" 
-        problem. Users select their streaming services on signup and Reelette filters 
-        everything down to only what they can actually watch.
-      </li>
-      <li>
-        Features a signature roulette wheel that randomly picks a movie based on 
-        filters you set like genre, runtime, and rating. Also includes a personal 
-        Library, a Discover tab, Movie Groups for watching with friends, and an AI 
-        agent called The Director that gives personalized recommendations through chat.
-      </li>
-      <li>
-        My junior year capstone project at LSU that I have continued building past the 
-        class. Still actively adding features today. Feel free to check it out and make 
-        an account.
-      </li>
-    </>
-  ),
-  tech: ['React', 'TypeScript', 'Python', 'Flask', 'Firebase', 'TMDb API', 'Claude AI']
-},
-
+      name: 'Greenlight',
+      image: '/greenlight.png',
+      url: 'https://greenlight-game.com',
+      description: [
+        'A browser game where players cast a director and actors for a plot, then greenlight the film to see its profit.',
+        'Built solo with AI-assisted development, including a daily challenge and leaderboard.',
+        'Deployed on a custom domain with Firebase Authentication, Firestore and Cloud Functions.',
+      ],
+      tech: ['JavaScript', 'Firebase', 'Cloudflare Pages']
+    },
+    {
+      name: 'Grok Bot Dashboard',
+      image: '/grok-bot-dashboard.png', // inbox pixelated for privacy
+      status: 'Runs locally, demo on request',
+      detailRoute: GROK_ROUTE,
+      description: [
+        'A personal dashboard showing my calendar, email, tasks, job applications and a daily brief from an AI agent.',
+        'Chat with the agent from the dashboard through an authenticated webhook.',
+        'Review-before-action controls for calendar events and job applications.',
+      ],
+      tech: ['Python', 'Flask', 'Grok Bot', 'Gmail API', 'Google Calendar API']
+    },
+    {
+      name: 'RepRank',
+      image: '/reprank.png',
+      description: [
+        'A full stack fitness tracking app built with Flask and Firebase Firestore, featuring user customization, levels, rankings, social features and chart visualizations. JavaScript and HTML on the frontend, Python on the backend.',
+      ],
+      tech: ['Flask', 'Firebase', 'Python', 'JavaScript', 'HTML'],
+    },
     {
       name: 'Steam Achievement Tracker',
-      image: '/steam.png', //PICTURE PATH
-      description: <li>
-        <ul> In a group Software design/development project me and a team of engineers built and designed a web application
-using API's, Firebase, and a Python script to fetch and display Steam user achievements. Allowed for a
-motivational competitive style of gaming. This was then formally presented.</ul>
-      </li>,
-      tech: ['html', 'css', 'Python', 'Steam API', 'JavaScript']
+      image: '/steam.png',
+      description: [
+        'In a group software design and development project, a team of engineers and I built a web application using APIs, Firebase and a Python script to fetch and display Steam user achievements, encouraging a motivational, competitive style of gaming. We then formally presented it to the class.',
+      ],
+      tech: ['HTML', 'CSS', 'Python', 'Steam API', 'JavaScript']
     }
   ];
-  
+
+  const grokProject = projects.find((p) => p.detailRoute === GROK_ROUTE);
+
+  // Grok Bot Dashboard detail page sections.
+  // image: null shows a placeholder; add a cleaned-up screenshot to /public and set its path to replace it.
+  const grokFeatures = [
+    {
+      title: 'Calendar',
+      image: null, // e.g. '/grok-calendar.png'
+      text: 'My Google Calendar events on the dashboard. Calendar changes go through review-before-action controls, so nothing is added or changed until I approve it.',
+    },
+    {
+      title: 'Email',
+      image: null, // e.g. '/grok-email.png'
+      text: 'My inbox, pulled in through the Gmail API so it sits next to everything else I need for the day.',
+    },
+    {
+      title: 'Tasks',
+      image: null, // e.g. '/grok-tasks.png'
+      text: 'My task list on the same screen as my calendar and email.',
+    },
+    {
+      title: 'Job Applications',
+      image: null, // e.g. '/grok-jobs.png'
+      text: 'Tracks my job applications. Like calendar events, they go through review-before-action controls before anything happens.',
+    },
+    {
+      title: 'Daily Brief',
+      image: null, // e.g. '/grok-brief.png'
+      text: 'A daily brief written by the AI agent.',
+    },
+    {
+      title: 'Chat with the Agent',
+      image: null, // e.g. '/grok-chat.png'
+      text: 'I can send chat requests to the agent straight from the dashboard. Requests travel through an authenticated webhook.',
+    },
+    {
+      title: 'Review Before Action',
+      image: null, // e.g. '/grok-review.png'
+      text: 'Calendar events and job applications wait for my review and approval before any action is taken, so I stay in control of what actually happens.',
+    },
+  ];
+
   //Skills tab to show my frontend, backend and programming language skills in a nice format.
   const skills = {
+  'AI': ['Claude Code', 'Codex', 'Grok Bot', 'AI agent integration', 'AI chat features'],
   'Languages': ['Python', 'C', 'JavaScript', 'TypeScript', 'Java', 'Assembly', 'YAML', 'Bash'],
   'Frontend': ['React', 'HTML/CSS', 'Vite', 'Tailwind CSS'],
   'Backend': ['Flask', 'FastAPI', 'Node.js'],
-  'DevOps & Infrastructure': ['SaltStack', 'Linux', 'WSL', 'Caddy Server', 'Systemd', 'Tailscale'],
+  'DevOps & Infrastructure': ['SaltStack', 'Linux', 'WSL', 'Caddy Server', 'Systemd', 'Tailscale', 'Cradlepoint NetCloud Manager', 'Cloudflare Pages', 'Vercel'],
   'Tools & Technologies': ['Git', 'Docker', 'Unity', 'GDB', 'PuTTY'],
   'Databases & Cloud': ['Firebase Firestore', 'Firebase Auth', 'Google Drive API'],
-  'APIs & Integrations': ['TMDb API', 'Cradlepoint NetCloud API', 'Smartsheet API', 'Tailscale API', 'Gmail API'],
+  'APIs & Integrations': ['TMDb API', 'Cradlepoint NetCloud API', 'Smartsheet API', 'Tailscale API', 'Gmail API', 'Google Calendar API'],
 };
-  
+
   //descriptions for each tab whenever they are clicked on.
   const tabDescriptions = {
     experience: "A look at my professional journey, including internships and hands-on engineering roles where I built real world tools.",
-    education: "My academic path, from high school through my current studies as a Computer Science student at LSU.",
-    projects: "Personal and team projects I've built along the way, from fitness apps to web platforms.",
+    education: "My academic path, from high school through my current studies as a Software Engineering student at LSU.",
+    projects: "Personal and team projects I've built along the way, from AI-powered apps and agents to games and fitness trackers.",
     skills: "The languages, frameworks, and tools I've picked up throughout my education and work experience.",
+  };
+
+  // Header text for the Grok Bot Dashboard detail page
+  const grokDetailHeader = {
+    title: 'Grok Bot Dashboard',
+    description: 'A closer look at my personal AI agent dashboard. It runs locally on my machine, so there is no public demo, but I\'m happy to show it on request.',
   };
 
   // Generate responsive styles based on window width
@@ -559,7 +591,98 @@ motivational competitive style of gaming. This was then formally presented.</ul>
       margin: '8px 0',
       letterSpacing: '1px',
     },
+    // Screenshot placeholder, sized by its container
+    screenshotPlaceholder: {
+      width: '100%',
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '12px',
+      border: '1px dashed #444444',
+      backgroundColor: '#111111',
+      color: '#666666',
+      fontSize: '12px',
+      fontWeight: '600',
+      letterSpacing: '2px',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      padding: '20px',
+    },
+    descriptionList: {
+      fontSize: windowWidth <= 600 ? '14px' : '16px',
+      lineHeight: '1.8',
+      color: '#cccccc',
+      margin: '0',
+    },
+    statusBadge: {
+      display: 'inline-block',
+      padding: '6px 12px',
+      border: '1px solid #666666',
+      color: '#999999',
+      fontSize: '12px',
+      fontWeight: '600',
+      letterSpacing: '1px',
+      textTransform: 'uppercase',
+      margin: '0 0 20px 0',
+    },
+    projectActions: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '24px',
+      marginTop: '24px',
+    },
+    actionLink: {
+      color: '#ffffff',
+      textDecoration: 'none',
+      fontSize: '14px',
+      fontWeight: '600',
+      letterSpacing: '1px',
+      textTransform: 'uppercase',
+      borderBottom: '2px solid #ffffff',
+      paddingBottom: '4px',
+      background: 'none',
+      borderTop: 'none',
+      borderLeft: 'none',
+      borderRight: 'none',
+      cursor: 'pointer',
+      fontFamily: 'inherit',
+    },
+    detailHero: {
+      width: '100%',
+      height: windowWidth <= 600 ? '220px' : windowWidth <= 1279 ? '360px' : '520px',
+      overflow: 'hidden',
+      backgroundColor: '#111111',
+      border: '1px solid #333333',
+      marginBottom: '60px',
+    },
+    featureGrid: {
+      display: 'grid',
+      gridTemplateColumns: windowWidth <= 900 ? '1fr' : 'repeat(2, 1fr)',
+      gap: windowWidth <= 600 ? '40px' : '60px',
+    },
+    featureImage: {
+      width: '100%',
+      height: windowWidth <= 600 ? '200px' : '260px',
+      overflow: 'hidden',
+      backgroundColor: '#111111',
+      border: '1px solid #333333',
+      marginBottom: '24px',
+    },
   };
+
+  // Shows a screenshot, or a placeholder box until one is added
+  const Screenshot = ({ src, alt }) => (
+    src
+      ? <img src={src} alt={alt} style={styles.projectImage} />
+      : (
+        <div style={styles.screenshotPlaceholder} role="img" aria-label={`${alt} screenshot coming soon`}>
+          <span>Screenshot coming soon</span>
+          <span style={{ color: '#444444', letterSpacing: '1px' }}>{alt}</span>
+        </div>
+      )
+  );
 
   return (
     <div style={styles.container}>
@@ -569,7 +692,7 @@ motivational competitive style of gaming. This was then formally presented.</ul>
       {/* Hero Section */}
       <div style={styles.hero} className="hero">
         {/* Left - Large Image (only on Home) */}
-        {activeTab === null && (
+        {currentTab === null && (
           <div style={styles.imageContainer} className="image-container">
             <div
               className="image-placeholder"
@@ -596,22 +719,22 @@ motivational competitive style of gaming. This was then formally presented.</ul>
         {/* Right - About Me / Tab Header */}
         <div className="about-section" style={{
           ...styles.aboutSection,
-          ...(activeTab !== null ? { flex: '1', justifyContent: 'center', padding: '60px 80px' } : {})
+          ...(currentTab !== null ? { flex: '1', justifyContent: 'center', padding: '60px 80px' } : {})
         }}>
           <div className="about-content" style={{
             ...styles.aboutContent,
-            ...(activeTab !== null ? { textAlign: 'center', maxWidth: '1200px' } : {})
+            ...(currentTab !== null ? { textAlign: 'center', maxWidth: '1200px' } : {})
           }}>
             <nav className="nav-bar" style={{
               ...styles.nav,
-              ...(activeTab !== null ? { justifyContent: 'center' } : {})
+              ...(currentTab !== null ? { justifyContent: 'center' } : {})
             }}>
               <button
-                onClick={() => setActiveTab(null)}
+                onClick={() => selectTab(null)}
                 style={{
                   ...styles.tab,
                   ...styles.homeTab,
-                  ...(activeTab === null ? styles.activeTab : {})
+                  ...(currentTab === null ? styles.activeTab : {})
                 }}
               >
                 Home
@@ -619,27 +742,28 @@ motivational competitive style of gaming. This was then formally presented.</ul>
               {['experience', 'education', 'projects', 'skills'].map((tab) => (
                 <button
                   key={tab}
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => selectTab(tab)}
                   style={{
                     ...styles.tab,
-                    ...(activeTab === tab ? styles.activeTab : {})
+                    ...(currentTab === tab ? styles.activeTab : {})
                   }}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
               ))}
             </nav>
-            {activeTab === null ? (
+            {currentTab === null ? (
               <>
-              
+
                 <h1 style={styles.name}>Angelo Gonzales</h1>
                 <h2 style={styles.title}>Software Engineer</h2>
                 <p style={styles.bio}>
-                  I'm a junior Computer Science student at LSU with strong interest and experience
-                  in backend development and web development. Over the summer I completed a
-                  software engineering internship at DSC Dredge, where I worked with API's and built real
-                  world tools using Python. I have experience using JavaScript, C, html, Python and assembly. This coming Summer, I look forward
-                  to further developing my skills as a Software Engineering Intern at DSC Dredge once again.
+                  I'm a senior Software Engineering (Computer Science) student at LSU, graduating in May 2027.
+                  I've completed two software engineering internships at DSC Dredge, in the summers of 2024 and 2026,
+                  where I automated SSL certificate management, built a SaltStack pipeline to deploy software across
+                  a fleet of dredges, and built a React and FastAPI dashboard to monitor system health. Lately my focus
+                  is on AI features and agents, from The Director and Smart Spin in Reelette to my own Grok Bot Dashboard.
+                  I have experience using Python, JavaScript, TypeScript, C and Java.
                   I'm very passionate in what I do, and I'm always looking for new ways to learn and improve my
                   problem solving skills. Thanks for visiting.
                 </p>
@@ -659,10 +783,15 @@ motivational competitive style of gaming. This was then formally presented.</ul>
                   <a href="https://www.linkedin.com/in/angelo-gonzales-bb0a4a358/" style={styles.contactLink}><img src = "white-linkedin.png" alt = "LinkedIn" style = {styles.contactIcon} /></a>
                 </div>
               </>
+            ) : isGrokDetail ? (
+              <div key="grok-detail" style={{ animation: 'fadeIn 0.5s ease-out' }}>
+                <h1 style={styles.name}>{grokDetailHeader.title}</h1>
+                <p style={styles.bio}>{grokDetailHeader.description}</p>
+              </div>
             ) : (
-              <div style={{ animation: 'fadeIn 0.5s ease-out' }}>
-                <h1 style={styles.name}>{activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</h1>
-                <p style={styles.bio}>{tabDescriptions[activeTab]}</p>
+              <div key={currentTab} style={{ animation: 'fadeIn 0.5s ease-out' }}>
+                <h1 style={styles.name}>{currentTab.charAt(0).toUpperCase() + currentTab.slice(1)}</h1>
+                <p style={styles.bio}>{tabDescriptions[currentTab]}</p>
               </div>
             )}
           </div>
@@ -671,7 +800,48 @@ motivational competitive style of gaming. This was then formally presented.</ul>
 
       {/* Content Sections */}
       <div style={styles.content} className="content-area">
-        {activeTab === 'experience' && (
+        {isGrokDetail && (
+          <div style={styles.section}>
+            <div style={{ marginBottom: '40px' }}>
+              <button onClick={() => selectTab('projects')} style={styles.actionLink}>
+                ← Back to Projects
+              </button>
+            </div>
+
+            <span style={styles.statusBadge}>Runs locally, demo on request</span>
+
+            <div style={styles.detailHero}>
+              <Screenshot src={grokProject.image} alt="Grok Bot Dashboard overview" />
+            </div>
+
+            <div style={styles.featureGrid}>
+              {grokFeatures.map((feature, index) => (
+                <div key={feature.title} style={{
+                  animation: `fadeInUp 0.6s ease-out forwards`,
+                  animationDelay: `${index * 0.1}s`,
+                  opacity: 0,
+                }}>
+                  <div style={styles.featureImage}>
+                    <Screenshot src={feature.image} alt={feature.title} />
+                  </div>
+                  <h3 style={styles.cardTitle}>{feature.title}</h3>
+                  <p style={styles.cardDescription}>{feature.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ ...styles.card, borderBottom: 'none', marginTop: '60px', marginBottom: '0', paddingBottom: '0' }}>
+              <p style={styles.honorsLabel}>Built with:</p>
+              <div style={styles.techStack}>
+                {grokProject.tech.map((tech) => (
+                  <span key={tech} style={styles.techBadge}>{tech}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!isGrokDetail && activeTab === 'experience' && (
           <div style={styles.section}>
             {experience.map((exp, index) => (
               <div key={index} style={{
@@ -686,13 +856,15 @@ motivational competitive style of gaming. This was then formally presented.</ul>
                   {exp.company}
                 </h4>
                 <p style={styles.cardPeriod}>{exp.period}</p>
-                <p style={styles.cardDescription}>{exp.description}</p>
+                <ul style={styles.descriptionList}>
+                  {exp.description.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
               </div>
             ))}
           </div>
         )}
 
-        {activeTab === 'education' && (
+        {!isGrokDetail && activeTab === 'education' && (
           <div style={styles.section}>
             {education.map((edu, index) => (
               <div key={index} style={{
@@ -712,12 +884,20 @@ motivational competitive style of gaming. This was then formally presented.</ul>
                     ))}
                   </div>
                 )}
+                {edu.activities && (
+                  <div style={styles.honors}>
+                    <p style={styles.honorsLabel}>Activities:</p>
+                    {edu.activities.map((activity, i) => (
+                      <span key={i} style={styles.honorBadge}>{activity}</span>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
         )}
 
-        {activeTab === 'projects' && (
+        {!isGrokDetail && activeTab === 'projects' && (
   <div style={styles.section}>
     {projects.map((project, index) => (
       <div key={index} style={{
@@ -738,32 +918,35 @@ motivational competitive style of gaming. This was then formally presented.</ul>
             onMouseEnter={() => setHoveredProject(index)}
             onMouseLeave={() => setHoveredProject(null)}
           >
-            <img 
-              src={project.image} 
-              alt={project.name}
-              style={styles.projectImage}
-            />
+            <Screenshot src={project.image} alt={project.name} />
           </div>
 
           {/* Project Details - RIGHT SIDE */}
           <div style={styles.projectDetails}>
             <h3 style={styles.cardTitle}>{project.name}</h3>
-            <p style={styles.cardDescription}>{project.description}</p>
-            {project.details && (project.details.length > 0) && (
-              <ul style={styles.bulletList}>
-                {project.details.map((detail, i) => (
-                  <li key={i} style={styles.bulletItem}>
-                    <span style={styles.bulletPoint}>●</span>
-                    {detail}
-                  </li>
-                ))}
-              </ul>
-            )}
+            {project.status && <span style={styles.statusBadge}>{project.status}</span>}
+            <ul style={styles.descriptionList}>
+              {project.description.map((item, i) => <li key={i}>{item}</li>)}
+            </ul>
             <div style={styles.techStack}>
               {project.tech.map((tech, i) => (
                 <span key={i} style={styles.techBadge}>{tech}</span>
               ))}
             </div>
+            {(project.url || project.detailRoute) && (
+              <div style={styles.projectActions}>
+                {project.url && (
+                  <a href={project.url} target="_blank" rel="noopener noreferrer" style={styles.actionLink}>
+                    Visit site ↗
+                  </a>
+                )}
+                {project.detailRoute && (
+                  <button onClick={openGrokDetail} style={styles.actionLink}>
+                    View details →
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -772,7 +955,7 @@ motivational competitive style of gaming. This was then formally presented.</ul>
 )}
 
 
-        {activeTab === 'skills' && (
+        {!isGrokDetail && activeTab === 'skills' && (
           <div style={styles.section}>
             <div style={styles.skillsGrid} className="skills-grid-container">
               {Object.entries(skills).map(([category, items], index) => (
@@ -798,7 +981,7 @@ motivational competitive style of gaming. This was then formally presented.</ul>
       {/* Footer */}
       <footer style={styles.footer}>
         <p style={styles.footerText}>© 2026 Angelo Gonzales</p>
-        <p style={styles.footerText}>Last updated: February 19, 2026</p>
+        <p style={styles.footerText}>Last updated: December 22, 2026</p>
       </footer>
     </div>
   );

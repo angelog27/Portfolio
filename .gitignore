@@ -2,3 +2,9 @@ node_modules/
 .vite/
 *.log
 .DS_Store
+
+# Resume PDFs contain a phone number - keep them out of the public repo
+*Resume*.pdf
+
+# Raw, unredacted screenshots - only the cleaned copies in /public get published
+Screenshot *.png
